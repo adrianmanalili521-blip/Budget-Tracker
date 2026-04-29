@@ -1,5 +1,4 @@
-import { View, Text, StyleSheet, Pressable } from 'react-native';
-import { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 interface CustomToggleButtonProps {
     selected: string, 
@@ -47,7 +46,7 @@ const styles = StyleSheet.create({
         backgroundColor: '#fff',
     },
     active: {
-        backgroundColor: '#2FA084',
+        backgroundColor: '#4A90E2',
     },
     activeText: {
         color: '#fff',

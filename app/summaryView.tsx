@@ -1,11 +1,11 @@
-import { View, Text, StyleSheet, FlatList, ScrollView, TouchableOpacity } from 'react-native'
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 
-import CustomToggleButton from '../components/customToggleButton'
 import Card from '../components/card'
 import CustomHeader from '../components/customeHeader'
+import CustomToggleButton from '../components/customToggleButton'
 import DashboardView from '../components/dashboardView'
 
-import Feather from '@expo/vector-icons/Feather';
+import Feather from '@expo/vector-icons/Feather'
 
 import { useState } from 'react'
 
@@ -51,6 +51,7 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         gap: 10,
+        backgroundColor: '#F8F9FA',
     }
 })
 

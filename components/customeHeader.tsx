@@ -13,14 +13,20 @@ const styles = StyleSheet.create({
     paddingTop: 16,
     paddingBottom: 12,
     paddingHorizontal: 16,
-    backgroundColor: '#1F6F5F',
+    backgroundColor: '#4A90E2',
     borderBottomWidth: 1,
     borderBottomColor: '#ddd',
-    alignItems: 'center'
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
   },
   title: {
-    fontSize: 20,
-    fontWeight: '700',
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
   },
 })
 

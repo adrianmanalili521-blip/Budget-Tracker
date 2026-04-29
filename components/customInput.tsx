@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, TextInput, TouchableOpacity } from 'react-native'
+import { StyleSheet, TextInput, View } from 'react-native';
 
 import Fontisto from '@expo/vector-icons/Fontisto';
 
@@ -41,11 +41,18 @@ const styles = StyleSheet.create({
         height: 50, 
         width: '100%',
         borderRadius: 10,
-        backgroundColor: '#ddddec',
+        backgroundColor: '#F8F9FA',
+        borderWidth: 1,
+        borderColor: '#E9ECEF',
         paddingLeft: 15,
         marginTop: 5,
         justifyContent: 'center',
-        alignItems: 'flex-start'
+        alignItems: 'flex-start',
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.05,
+        shadowRadius: 2,
+        elevation: 1,
     }
 })
 export default CustomInput;

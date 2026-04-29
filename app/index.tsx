@@ -1,13 +1,13 @@
 import { FlatList, Text, View } from "react-native";
 
-import CustomButton from '../components/customButton'
-import AddItemView from '../components/addItemView'
-import CustomHeader from '../components/customeHeader'
-import DashboardView from '../components/dashboardView'
+import AddItemView from '../components/addItemView';
+import CustomButton from '../components/customButton';
+import CustomHeader from '../components/customeHeader';
+import DashboardView from '../components/dashboardView';
 
-import { Transaction }from '../interface/transactionInterface'
+import { Transaction } from '../interface/transactionInterface';
 
-import { useState } from 'react'
+import { useState } from 'react';
 
 
 export default function Index() {
@@ -44,11 +44,11 @@ export default function Index() {
       <CustomHeader />
       <DashboardView />
       <FlatList
-        style={{flex: 1, backgroundColor: '#EEEEEE'}}
+        style={{flex: 1, backgroundColor: '#F8F9FA'}}
         data={tempData}
         renderItem={({item, index}) => (
-          <View style={{padding: 20, borderWidth: 1, borderColor: 'black', borderRadius: 10, margin: 10, marginLeft: 15, marginRight: 15}}>
-            <Text>{index+1} {item.title} {item.description} {item.price}</Text>
+          <View style={{padding: 20, borderWidth: 1, borderColor: '#E9ECEF', borderRadius: 10, margin: 10, marginLeft: 15, marginRight: 15, backgroundColor: '#FFFFFF', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 4, elevation: 3}}>
+            <Text style={{fontSize: 16, fontWeight: '500'}}>{index+1} {item.title} {item.description} {item.price}</Text>
           </View>
         )}
       />

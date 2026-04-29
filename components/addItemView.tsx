@@ -1,12 +1,12 @@
-import { View, Text, StyleSheet, Alert, ScrollView} from 'react-native'
+import { Alert, StyleSheet, Text, View } from 'react-native';
 
 import CustomButton from './customButton';
 import CustomInput from './customInput';
-import CustomModal from './customModal'
+import CustomModal from './customModal';
 
-import { useState } from 'react'
+import { useState } from 'react';
 
-import { Picker } from '@react-native-picker/picker'
+import { Picker } from '@react-native-picker/picker';
 
 interface Transaction {
   title: string;
@@ -124,12 +124,17 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         width: '100%',
-        backgroundColor: '#fff',
+        backgroundColor: '#FFFFFF',
         borderTopRightRadius: 20,
         borderTopLeftRadius: 20,
         display: 'flex', 
         flexDirection: 'column',
         padding: 20,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: -2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 4,
+        elevation: 5,
     }
 });
 

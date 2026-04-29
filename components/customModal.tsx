@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet} from 'react-native'
+import { StyleSheet, Text, View } from 'react-native';
 
 interface CustomModalProps {
     title: string,
@@ -33,7 +33,12 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         borderRadius: 15,
-        backgroundColor: '#fff',
+        backgroundColor: '#FFFFFF',
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.2,
+        shadowRadius: 8,
+        elevation: 5,
     }
 });
 

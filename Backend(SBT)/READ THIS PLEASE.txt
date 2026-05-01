@@ -1,0 +1,17 @@
+1. Update the Transaction interface — rename the fields to match the backend: title → category, price → amount, add type and date fields, make id and userId optional.
+
+2. Update AddItemView — the form needs to collect type (income or expense), category, amount, description, and date.
+
+3. Update the hardcoded temp data — replace it with the new field names so it doesn't break while they're still developing.
+
+4. Create api.js — a single file in src/api/ that handles all fetch calls to the backend with the Authorization header attached to every request.
+
+5. Replace temp data with real API calls — the transaction list in index should call getTransactions() and the dashboard should call getSummary() to show real balance, income, and expenses.
+
+6. Handle the Firebase token — every API call needs the logged-in user's Firebase ID token attached as Bearer <token> in the Authorization header. They need to get this from Firebase Auth before making any request.
+
+IF NEED MO OG ACCESS SA DATABASE NAA SA GC ANG SERVICEACCOUNTKEY SA GC.
+
+Directory kay src->main->resources(Where to put ServiceAccountKey)
+
+Backend Code Directory src->main->java->com->StudentBudgetTracker

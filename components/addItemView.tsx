@@ -4,63 +4,93 @@ import CustomButton from './customButton';
 import CustomInput from './customInput';
 import CustomModal from './customModal';
 
-import { useState } from 'react';
-
 import { Picker } from '@react-native-picker/picker';
+import { useState } from 'react';
+import { useAuth } from '../context/AuthContext';
 
-interface Transaction {
-  title: string;
+interface BackendTransaction {
+  type: string;
+  category: string;
+  amount: number;
   description: string;
-  price?: number; 
+  date: string;
 }
 
 interface AddItemViewProp {
     handleAdd: () => void;
     handleExit: () => void;
-    addTransaction: (newItem: Transaction) => void
+    onSuccess?: () => void;
 }
 
-function AddItemView ( { handleAdd, handleExit, addTransaction } : AddItemViewProp) {
-    const [date , setDate] = useState(new Date().toString());
-    const [amount, setAmount] = useState(""); 
+// Backend URL from environment variable - update .env file with your PC's LAN IP
+const BACKEND_BASE_URL = process.env.EXPO_PUBLIC_BACKEND_URL || 'http://localhost:8080';
+
+function AddItemView ( { handleAdd, handleExit, onSuccess } : AddItemViewProp) {
+    const { token } = useAuth();
+    const [date , setDate] = useState(new Date().toISOString().split('T')[0]);
+    const [amount, setAmount] = useState("");
     const [description, setDescription] = useState("");
     const [selectedCategory, setSelectedCategory] = useState("Food");
-    const [showModal, setShowModal] = useState (false);
+    const [selectedType, setSelectedType] = useState("expense");
+    const [showModal, setShowModal] = useState(false);
 
     function handleAmount () {
         const parseAmount = parseFloat(amount);
 
         if (isNaN(parseAmount)) {
-            Alert.alert("Not a Number", "you think you prick")
-        } else {
-            return parseAmount;
+            Alert.alert("Not a Number", "Please enter a valid numeric amount.");
+            return undefined;
         }
+
+        return parseAmount;
     }
 
-    function handleAddTransaction () {
-
-        const inputData = {
-            inputDate: date,
-            inputAmount: amount, 
-            inputDescription: description,
-            inputCategory: selectedCategory
+    async function sendTransaction(transaction: BackendTransaction) {
+        if (!token) {
+            throw new Error('User not authenticated. Please log in.');
         }
+
+        const response = await fetch(`${BACKEND_BASE_URL}/api/transactions`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`,
+            },
+            body: JSON.stringify(transaction),
+        });
+
+        if (!response.ok) {
+            const errorMessage = await response.text();
+            throw new Error(errorMessage || 'Failed to save transaction.');
+        }
+
+        return response.text();
+    }
+
+    async function handleAddTransaction () {
         const parsedAmount = handleAmount();
-        if (parsedAmount === undefined) return; 
-        const newTransaction: Transaction = {
-            title: selectedCategory,
-            description: description,
-            price: parsedAmount
+        if (parsedAmount === undefined) return;
+
+        const payload: BackendTransaction = {
+            type: selectedType.toLowerCase(),
+            category: selectedCategory,
+            amount: parsedAmount,
+            description,
+            date,
+        };
+
+        try {
+            await sendTransaction(payload);
+            onSuccess?.();
+            setShowModal(true);
+            setTimeout(() => {
+                setShowModal(false);
+            }, 2000);
+            setAmount('');
+            setDescription('');
+        } catch (error) {
+            Alert.alert('Save failed', error instanceof Error ? error.message : 'Unable to save transaction');
         }
-
-        addTransaction(newTransaction);
-
-        setShowModal(true);
-        setTimeout(()=> {
-            setShowModal(false);
-        }, 2000)
-
-        console.log(inputData);
     }
 
     return (
@@ -76,13 +106,11 @@ function AddItemView ( { handleAdd, handleExit, addTransaction } : AddItemViewPr
             <View style={{display: 'flex', flexDirection: 'row', justifyContent: 'center', alignItems: 'center', width: '100%', gap: 5}}>
             <CustomButton 
                 title='expense'
-                handleAdd={handleAdd}
-                handleExit={handleExit}   
+                onPress={() => setSelectedType('expense')}
             />
             <CustomButton 
                 title='income'
-                handleAdd={handleAdd}
-                handleExit={handleExit}
+                onPress={() => setSelectedType('income')}
             />
             </View>
 

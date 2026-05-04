@@ -18,7 +18,7 @@ public class TransactionController {
 
     @PostMapping
     public ResponseEntity<String> add(@RequestBody Transaction t,
-                                      HttpServletRequest request) throws Exception {
+        HttpServletRequest request) throws Exception {
         String userId = (String) request.getAttribute("uid");
         t.setUserId(userId);
         String id = service.addTransaction(t);

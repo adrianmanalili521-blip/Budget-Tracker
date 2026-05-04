@@ -1,5 +1,8 @@
 export interface Transaction {
-  title: string;
+  id?: string;
+  type: string;
+  category: string;
+  amount: number;
   description: string;
-  price?: number; 
+  date: string;
 }

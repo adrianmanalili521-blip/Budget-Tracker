@@ -22,8 +22,8 @@ function CustomInput ( { title, date, setDate, amount, setAmount, description, s
             <View style={styles.container}>
                 <TextInput
                     placeholder="MM/DD/YYYY"
-                    value={date}                // now date is a string
-                    onChangeText={setDate} // updates parent state
+                    value={date}
+                    onChangeText={setDate}
                     style={{ flex: 1, height: '100%' }}
                 />
                 <Fontisto name="date" size={24} color="black" style={{position: 'absolute', right: 20}}/>
@@ -32,6 +32,27 @@ function CustomInput ( { title, date, setDate, amount, setAmount, description, s
     } else if (title === 'description') {
         return (
             <TextInput placeholder='Enter description' value={description} onChangeText={setDescription} style={styles.container} />
+        );
+    } else if (title === 'email') {
+        return (
+            <TextInput 
+                placeholder='Enter email' 
+                value={description} 
+                onChangeText={setDescription}
+                keyboardType='email-address'
+                autoCapitalize='none'
+                style={styles.container} 
+            />
+        );
+    } else if (title === 'password') {
+        return (
+            <TextInput 
+                placeholder='Enter password' 
+                value={description} 
+                onChangeText={setDescription}
+                secureTextEntry
+                style={styles.container} 
+            />
         );
     }
 }

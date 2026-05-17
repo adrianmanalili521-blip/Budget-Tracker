@@ -1,12 +1,17 @@
-import { Alert, StyleSheet, Text, View } from 'react-native';
-
-import CustomButton from './customButton';
-import CustomInput from './customInput';
-import CustomModal from './customModal';
-
-import { Picker } from '@react-native-picker/picker';
-import { useState } from 'react';
-import { useAuth } from '../context/AuthContext';
+import React, { useState } from "react";
+import {
+  Alert,
+  Modal,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import { Picker } from "@react-native-picker/picker";
+import DateTimePicker from "@react-native-community/datetimepicker";
+import { useAuth } from "../context/AuthContext";
 
 interface BackendTransaction {
   type: string;
@@ -17,153 +22,311 @@ interface BackendTransaction {
 }
 
 interface AddItemViewProp {
-    handleAdd: () => void;
-    handleExit: () => void;
-    onSuccess?: () => void;
+  handleExit: () => void;
+  onSuccess?: () => void;
 }
 
-// Backend URL from environment variable - update .env file with your PC's LAN IP
-const BACKEND_BASE_URL = process.env.EXPO_PUBLIC_BACKEND_URL || 'http://localhost:8080';
+const BACKEND_BASE_URL =
+  process.env.EXPO_PUBLIC_BACKEND_URL || "http://localhost:8080";
 
-function AddItemView ( { handleAdd, handleExit, onSuccess } : AddItemViewProp) {
-    const { token } = useAuth();
-    const [date , setDate] = useState(new Date().toISOString().split('T')[0]);
-    const [amount, setAmount] = useState("");
-    const [description, setDescription] = useState("");
-    const [selectedCategory, setSelectedCategory] = useState("Food");
-    const [selectedType, setSelectedType] = useState("expense");
-    const [showModal, setShowModal] = useState(false);
+export default function AddItemView({
+  handleExit,
+  onSuccess,
+}: AddItemViewProp) {
+  const { token } = useAuth();
 
-    function handleAmount () {
-        const parseAmount = parseFloat(amount);
+  const [step, setStep] = useState<"select" | "form">("select");
+  const [selectedType, setSelectedType] = useState<"income" | "expense">(
+    "expense"
+  );
 
-        if (isNaN(parseAmount)) {
-            Alert.alert("Not a Number", "Please enter a valid numeric amount.");
-            return undefined;
-        }
+  const [selectedCategory, setSelectedCategory] = useState("Food");
+  const [amount, setAmount] = useState("");
+  const [description, setDescription] = useState("");
 
-        return parseAmount;
+  const [date, setDate] = useState(new Date());
+  const [showPicker, setShowPicker] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
+
+  const formattedDate = date.toISOString().split("T")[0];
+
+  const categories =
+    selectedType === "income"
+      ? ["Salary", "Allowance", "Gift", "Other"]
+      : ["Food", "Transport", "Entertainment", "Bills"];
+
+  function validateAmount() {
+    const parsed = parseFloat(amount);
+
+    if (isNaN(parsed) || parsed <= 0) {
+      Alert.alert("Invalid Amount", "Enter a valid number.");
+      return null;
     }
 
-    async function sendTransaction(transaction: BackendTransaction) {
-        if (!token) {
-            throw new Error('User not authenticated. Please log in.');
-        }
+    return parsed;
+  }
 
-        const response = await fetch(`${BACKEND_BASE_URL}/api/transactions`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`,
-            },
-            body: JSON.stringify(transaction),
-        });
-
-        if (!response.ok) {
-            const errorMessage = await response.text();
-            throw new Error(errorMessage || 'Failed to save transaction.');
-        }
-
-        return response.text();
+  async function sendTransaction(transaction: BackendTransaction) {
+    if (!token) {
+      throw new Error("User not authenticated.");
     }
 
-    async function handleAddTransaction () {
-        const parsedAmount = handleAmount();
-        if (parsedAmount === undefined) return;
+    const response = await fetch(`${BACKEND_BASE_URL}/api/transactions`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(transaction),
+    });
 
-        const payload: BackendTransaction = {
-            type: selectedType.toLowerCase(),
-            category: selectedCategory,
-            amount: parsedAmount,
-            description,
-            date,
-        };
+    const text = await response.text();
 
-        try {
-            await sendTransaction(payload);
-            onSuccess?.();
-            setShowModal(true);
-            setTimeout(() => {
-                setShowModal(false);
-            }, 2000);
-            setAmount('');
-            setDescription('');
-        } catch (error) {
-            Alert.alert('Save failed', error instanceof Error ? error.message : 'Unable to save transaction');
-        }
+    if (!response.ok) {
+      throw new Error(text || "Failed to save transaction.");
     }
 
-    return (
-        <View style={{position: 'absolute', top: 150}}>
-            <View style={styles.container}>    
-            <Text style={{fontSize: 22, fontWeight: 'bold'}}>Add Transaction</Text>
-            <CustomButton 
-                title="exit"
-                handleAdd={handleAdd}
-                handleExit={handleExit}
-            />
-            <Text style={{marginTop: 20}}>Type</Text>
-            <View style={{display: 'flex', flexDirection: 'row', justifyContent: 'center', alignItems: 'center', width: '100%', gap: 5}}>
-            <CustomButton 
-                title='expense'
-                onPress={() => setSelectedType('expense')}
-            />
-            <CustomButton 
-                title='income'
-                onPress={() => setSelectedType('income')}
-            />
-            </View>
+    return text;
+  }
 
-            <Text style={{fontWeight: 'bold', marginTop: 10}}>Category</Text>
-            <Picker style={{marginTop: 5}}
-                selectedValue={selectedCategory}
-                onValueChange={(category) => setSelectedCategory(category)}    
+  async function handleSubmit() {
+    const parsedAmount = validateAmount();
+    if (!parsedAmount) return;
+
+    const payload: BackendTransaction = {
+      type: selectedType,
+      category: selectedCategory,
+      amount: parsedAmount,
+      description,
+      date: formattedDate,
+    };
+
+    try {
+      await sendTransaction(payload);
+
+      setShowSuccess(true);
+
+      setTimeout(() => {
+        setShowSuccess(false);
+        onSuccess?.();
+        handleExit();
+      }, 1500);
+
+      setAmount("");
+      setDescription("");
+    } catch (error) {
+      Alert.alert(
+        "Save Failed",
+        error instanceof Error ? error.message : "Unable to save transaction"
+      );
+    }
+  }
+
+  return (
+    <View style={styles.overlay}>
+      <View style={styles.modal}>
+        {step === "select" ? (
+          <>
+            <Text style={styles.title}>Choose Transaction Type</Text>
+
+            <Pressable
+              style={[styles.optionBtn, styles.incomeBtn]}
+              onPress={() => {
+                setSelectedType("income");
+                setSelectedCategory("Salary");
+                setStep("form");
+              }}
             >
-                <Picker.Item label='Food' value='Food'/>
-                <Picker.Item label='Transport' value='Transport'/>
-                <Picker.Item label='Entertainment' value='Entertainment'/>
-                <Picker.Item label='Bills' value='Bills'/>
+              <Text style={styles.btnText}>Income</Text>
+            </Pressable>
+
+            <Pressable
+              style={[styles.optionBtn, styles.expenseBtn]}
+              onPress={() => {
+                setSelectedType("expense");
+                setSelectedCategory("Food");
+                setStep("form");
+              }}
+            >
+              <Text style={styles.btnText}>Expense</Text>
+            </Pressable>
+
+            <Pressable onPress={handleExit}>
+              <Text style={styles.cancel}>Cancel</Text>
+            </Pressable>
+          </>
+        ) : (
+          <>
+            <Text style={styles.title}>
+              Add {selectedType === "income" ? "Income" : "Expense"}
+            </Text>
+
+            <Text style={styles.label}>Category</Text>
+            <Picker
+              selectedValue={selectedCategory}
+              onValueChange={(v) => setSelectedCategory(v)}
+            >
+              {categories.map((item) => (
+                <Picker.Item key={item} label={item} value={item} />
+              ))}
             </Picker>
 
-            <Text style={{fontWeight: 'bold', marginTop: 10}}>Amount</Text>
-            <CustomInput title='amount'amount={amount} setAmount={setAmount}/>
-            <Text style={{fontWeight: 'bold', marginTop: 10}}>Date</Text>
-            <CustomInput title='date' date={date} setDate={setDate}/>
-
-            <Text style={{fontWeight: 'bold', marginTop: 10}}>Description</Text>
-            <CustomInput title='description' description={description} setDescription={setDescription}/>
-            <CustomButton 
-                title='addTransaction'
-                handleAddTransaction={handleAddTransaction}
+            <Text style={styles.label}>Amount</Text>
+            <TextInput
+              style={styles.input}
+              value={amount}
+              onChangeText={setAmount}
+              keyboardType="numeric"
+              placeholder="Enter amount"
             />
 
-            {showModal && (
-                <CustomModal 
-                title='Transaction'
-                description='Success'
-            />
+            <Text style={styles.label}>Date</Text>
+            <Pressable
+              style={styles.dateBtn}
+              onPress={() => setShowPicker(true)}
+            >
+              <Text>{formattedDate}</Text>
+            </Pressable>
+
+            {showPicker && (
+              <DateTimePicker
+                value={date}
+                mode="date"
+                display={Platform.OS === "ios" ? "spinner" : "default"}
+                onChange={(event, selectedDate) => {
+                  setShowPicker(false);
+                  if (selectedDate) setDate(selectedDate);
+                }}
+              />
             )}
-            </View>
+
+            <Text style={styles.label}>Description</Text>
+            <TextInput
+              style={styles.input}
+              value={description}
+              onChangeText={setDescription}
+              placeholder="Enter description"
+            />
+
+            <Pressable style={styles.submitBtn} onPress={handleSubmit}>
+              <Text style={styles.btnText}>Add Transaction</Text>
+            </Pressable>
+
+            <Pressable onPress={() => setStep("select")}>
+              <Text style={styles.cancel}>Back</Text>
+            </Pressable>
+          </>
+        )}
+      </View>
+
+      <Modal visible={showSuccess} transparent animationType="fade">
+        <View style={styles.successOverlay}>
+          <View style={styles.successBox}>
+            <Text style={{ fontSize: 18, fontWeight: "bold" }}>
+              Transaction Added
+            </Text>
+          </View>
         </View>
-    )
+      </Modal>
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        width: '100%',
-        backgroundColor: '#FFFFFF',
-        borderTopRightRadius: 20,
-        borderTopLeftRadius: 20,
-        display: 'flex', 
-        flexDirection: 'column',
-        padding: 20,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: -2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 4,
-        elevation: 5,
-    }
-});
+  overlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "rgba(0,0,0,0.25)",
+  },
 
-export default AddItemView;
+  modal: {
+    width: "85%",
+    backgroundColor: "#fff",
+    borderRadius: 20,
+    padding: 20,
+    elevation: 8,
+  },
+
+  title: {
+    fontSize: 22,
+    fontWeight: "bold",
+    marginBottom: 20,
+    textAlign: "center",
+  },
+
+  optionBtn: {
+    padding: 16,
+    borderRadius: 12,
+    marginBottom: 12,
+    alignItems: "center",
+  },
+
+  incomeBtn: {
+    backgroundColor: "#4CAF50",
+  },
+
+  expenseBtn: {
+    backgroundColor: "#F44336",
+  },
+
+  submitBtn: {
+    backgroundColor: "#4A90E2",
+    padding: 15,
+    borderRadius: 12,
+    alignItems: "center",
+    marginTop: 15,
+  },
+
+  btnText: {
+    color: "#fff",
+    fontWeight: "bold",
+    fontSize: 16,
+  },
+
+  label: {
+    fontWeight: "bold",
+    marginTop: 10,
+    marginBottom: 6,
+  },
+
+  input: {
+    borderWidth: 1,
+    borderColor: "#ddd",
+    borderRadius: 10,
+    padding: 12,
+    backgroundColor: "#f7f7f7",
+  },
+
+  dateBtn: {
+    borderWidth: 1,
+    borderColor: "#ddd",
+    borderRadius: 10,
+    padding: 14,
+    backgroundColor: "#f7f7f7",
+  },
+
+  cancel: {
+    textAlign: "center",
+    marginTop: 14,
+    color: "gray",
+    fontWeight: "600",
+  },
+
+  successOverlay: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "rgba(0,0,0,0.25)",
+  },
+
+  successBox: {
+    backgroundColor: "#fff",
+    padding: 30,
+    borderRadius: 16,
+  },
+});
